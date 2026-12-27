@@ -1,0 +1,26 @@
+package com.shubham.learn.ai.random.controller;
+
+import com.shubham.learn.ai.random.service.AiChatService;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
+
+@RestController
+@RequestMapping("/api/ai/stream")
+public class AiChatStreamController {
+
+    private final AiChatService aiChatService;
+
+    public AiChatStreamController(AiChatService aiChatService) {
+        this.aiChatService = aiChatService;
+    }
+
+    @GetMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> streamChat(@RequestParam("message") String message) {
+        return aiChatService.streamChat(message);
+    }
+
+}

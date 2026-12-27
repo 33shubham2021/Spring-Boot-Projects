@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Chat Stream</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        input { width: 75%; padding: 8px; font-size: 16px; }
+        button { padding: 8px 16px; font-size: 16px; cursor: pointer; }
+        #response { margin-top: 20px; padding: 16px; background: #f4f4f4; border-radius: 8px; white-space: pre-wrap; min-height: 100px; }
+    </style>
+</head>
+<body>
+    <h2>AI Chat</h2>
+    <input type="text" id="messageInput" placeholder="Ask something..." />
+    <button onclick="sendMessage()">Send</button>
+    <div id="response"></div>
+
+    <script>
+        let eventSource;
+
+        function sendMessage() {
+            const message = document.getElementById("messageInput").value.trim();
+            if (!message) return;
+
+            document.getElementById("response").textContent = "";
+
+            if (eventSource) eventSource.close();
+
+            eventSource = new EventSource(`http://localhost:8083/api/ai/stream/chat?message=${encodeURIComponent(message)}`);
+
+            eventSource.onmessage = (event) => {
+                document.getElementById("response").textContent += event.data;
+            };
+
+            eventSource.onerror = () => {
+                eventSource.close();
+            };
+        }
+    </script>
+</body>
+</html>
